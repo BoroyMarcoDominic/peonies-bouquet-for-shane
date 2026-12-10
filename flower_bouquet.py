@@ -9,7 +9,7 @@
 # its tails unroll. Then it is filled: a bed of green, sprigs of eucalyptus and dried gold grass
 # slid in round the edge, sheets of old letters pushed in behind, and nineteen peony buds, soft pink and blush, put in one by one, the lowest first,
 # with baby's breath tucked in between. Then the peonies open, one after another from the bottom
-# up, and last a tag drops on its string and swings: "for shane",The
+# up, and last a tag drops on its string and swings: "for shane good luck sa finals!!",The
 # bouquet turns gently from side to side, waves run down the tails, the baby's breath twinkles,
 # dust drifts in the warm light and petals fall.
 #
