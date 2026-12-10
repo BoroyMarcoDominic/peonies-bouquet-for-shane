@@ -57,15 +57,15 @@ PAPER = np.array([C(c) for c in ".:.'.:..:'.:"])  # the grain of the papers: dot
 # what each point is, and its colour
 (PETAL, GLINT, FOLIAGE, LEAF, STROKE, SHEET, SHEET_RED, WRAP, WRAP_IN, WRAP_RED, RIBBON, TAG,
  FLORET, SEED, GOLD, STAR_PINK, STAR_BLUE) = range(17)
-COLORS = np.array([[240, 170, 190], [255, 255, 255], [40, 66, 46], [134, 180, 158], [200, 160, 100],
+COLORS = np.array([[255, 120, 165], [255, 255, 255], [30, 120, 64], [96, 208, 130], [200, 160, 100],
                    [238, 216, 172], [150, 28, 44], [244, 226, 192], [220, 194, 158], [138, 20, 38],
                    [186, 26, 52], [250, 234, 204], [255, 250, 240], [240, 190, 112],
                    [255, 214, 150], [255, 150, 180], [170, 205, 255]], np.float32) / 255
 WHITE = np.array([1.0, 1.0, 1.0], np.float32)
 # a peony: its colour deeper at the base of each petal, then the petal's own, then its pale rim
-PINK = np.array([[196, 100, 132], [238, 160, 184], [255, 224, 232]], np.float32) / 255
-BLUSH = np.array([[222, 142, 150], [250, 200, 204], [255, 240, 236]], np.float32) / 255
-EUCA_STEM = np.array([0.50, 0.54, 0.44], np.float32)
+PINK = np.array([[214, 40, 100], [255, 104, 156], [255, 200, 220]], np.float32) / 255
+BLUSH = np.array([[240, 96, 118], [255, 160, 178], [255, 224, 222]], np.float32) / 255
+EUCA_STEM = np.array([0.50, 0.74, 0.42], np.float32)
 WORDS = np.array([1.00, 0.93, 0.82], np.float32)   # the words on the tag
 LOVE_RED = np.array([1.00, 0.20, 0.32], np.float32)
 # how bright each kind of thing is drawn: the papers are held back, so the flowers are the stars
@@ -861,13 +861,13 @@ def frame(t, cols, rows, cw, ch):
     # thin letters; fine stems and twigs as strokes along their own direction
     r, c = np.mgrid[0:rows, 0:cols]
     h = (r * 7919 + c * 104729) % 9973
-    level = np.clip((lum * 3.2).astype(int), 0, 3)
+    level = np.clip((lum * 3.2 + 0.7).astype(int), 0, 3)     # denser letters, so the colour carries
     turn = (h + (t * 4 + h % 11).astype(int)) % 12
     papery = (tag == SHEET) | (tag == TAG)
     inside = np.where(papery, PAPER[turn], FILL[level, turn])
     char = np.where(body, np.where(edge, outline_letter(gx, gy), inside), 0)
     char = np.where(body & (tag == GLINT), C("*"), char)
-    light = np.where(body, np.where(edge, np.maximum(0.85, lum), np.clip(0.45 + 0.55 * lum / 0.9, 0.45, 1.25)), 0)
+    light = np.where(body, np.where(edge, np.maximum(0.85, lum), np.clip(0.62 + 0.50 * lum / 0.9, 0.62, 1.3)), 0)
     light = light * DIMS[tag]
     if thin.any():
         w = win[thin]
@@ -940,7 +940,8 @@ def frame(t, cols, rows, cw, ch):
 # window
 
 TITLE = "Peony bouquet in ASCII"
-CW, CH, FONT_PX = 7, 10, 11                     # small letters: each peony needs about 20 of them across
+QUALITY = 2                                     # 2 = sharp (letters drawn twice as big, then fitted to the window); 1 = lighter, for slow computers
+CW, CH, FONT_PX = 7 * QUALITY, 10 * QUALITY, 11 * QUALITY   # small letters: each peony needs about 20 of them across
 COLS, ROWS = 120, 112
 W, H = COLS * CW, ROWS * CH
 HINT = "Space pause · R restart · S screenshot · Esc quit"
@@ -948,6 +949,8 @@ DIM, ACCENT, SIGN = (120, 108, 104), (255, 150, 160), (200, 182, 168)
 TRAIL = 0.45                                    # how much of the last frame stays behind (motion trails)
 MONO = "consolas,menlo,dejavusansmono,couriernew,monospace"
 GREYS = [(i, i, i) for i in range(256)]
+SATURATE, BRIGHTEN = 1.45, 1.22
+BOLD = True                                      # heavier letters: brighter, bolder colour                  # how vivid and how bright the colours are drawn
 _ATLAS = {}
 
 
@@ -955,7 +958,7 @@ def glyph_atlas(cw, ch, font_px):
     # every printable character drawn into a cell: (95, ch, cw), 0..255
     if (cw, ch, font_px) not in _ATLAS:
         pygame.font.init()
-        font = pygame.font.SysFont(MONO, font_px)
+        font = pygame.font.SysFont(MONO, font_px, bold=BOLD)
         cells = []
         for code in range(32, 127):
             s = pygame.Surface((cw, ch))
@@ -967,7 +970,7 @@ def glyph_atlas(cw, ch, font_px):
 
 
 class Renderer:
-    def __init__(self, cols=COLS, rows=ROWS, cw=CW, ch=CH, font_px=FONT_PX, hud_px=15, hint=True):
+    def __init__(self, cols=COLS, rows=ROWS, cw=CW, ch=CH, font_px=FONT_PX, hud_px=15 * QUALITY, hint=True):
         self.cols, self.rows, self.cw, self.ch = cols, rows, cw, ch
         self.w, self.h = cols * cw, rows * ch
         self.atlas = glyph_atlas(cw, ch, font_px)               # glyph, CH, CW (grey: coloured later)
@@ -993,13 +996,15 @@ class Renderer:
         w, h = self.w, self.h
         tight = self.blur(src, (w // 4, h // 4), 2)
         wide = self.blur(tight, (w // 8, h // 8), 3)
-        for layer, amount in ((tight, 0.75), (wide, 0.45)):
+        for layer, amount in ((tight, 0.42), (wide, 0.60)):
             layer = pygame.transform.smoothscale(layer, (w, h))
             layer.fill((int(255 * amount),) * 3, special_flags=pygame.BLEND_MULT)
             self.out.blit(layer, (0, 0), special_flags=pygame.BLEND_ADD)
 
     def tinted(self, col, into):
         # the frame's letters (white, in self.art) in their colours
+        grey = (col * np.array([0.30, 0.59, 0.11], np.float32)).sum(-1, keepdims=True)
+        col = np.maximum(grey + (col - grey) * SATURATE, 0) * BRIGHTEN          # livelier colour
         pygame.surfarray.blit_array(self.tint, (np.clip(col, 0, 1) * 255).astype(np.uint8).transpose(1, 0, 2))
         pygame.transform.scale(self.tint, (self.w, self.h), into)
         into.blit(self.art, (0, 0), special_flags=pygame.BLEND_MULT)
@@ -1028,10 +1033,10 @@ class Renderer:
             lines.append(HINT)
         g = self.hud_gap
         for i, text in enumerate(lines):
-            self.out.blit(self.small.render(text, True, DIM), (24, h - 18 - g * (len(lines) - i)))
-        self.out.blit(self.small.render(CREDIT, True, SIGN), (24, h - 18 - g * (len(lines) + 1) - g // 3))
+            self.out.blit(self.small.render(text, True, DIM), (24 * QUALITY, h - 18 * QUALITY - g * (len(lines) - i)))
+        self.out.blit(self.small.render(CREDIT, True, SIGN), (24 * QUALITY, h - 18 * QUALITY - g * (len(lines) + 1) - g // 3))
         tt = self.small.render(f"{'●' if int(t * 2) % 2 == 0 else ' '} t {t:05.2f}s", True, ACCENT)
-        self.out.blit(tt, (w - 24 - tt.get_width(), 20))
+        self.out.blit(tt, (w - 24 * QUALITY - tt.get_width(), 20 * QUALITY))
         return self.out
 
 
