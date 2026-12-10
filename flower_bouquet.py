@@ -9,7 +9,7 @@
 # its tails unroll. Then it is filled: a bed of green, sprigs of eucalyptus and dried gold grass
 # slid in round the edge, sheets of old letters pushed in behind, and nineteen peony buds, soft pink and blush, put in one by one, the lowest first,
 # with baby's breath tucked in between. Then the peonies open, one after another from the bottom
-# up, and last a tag drops on its string and swings: "for shane good luck sa finals!!",The
+# up, and last a tag drops on its string and swings: "for shane, goodluck sa finals!!",The
 # bouquet turns gently from side to side, waves run down the tails, the baby's breath twinkles,
 # dust drifts in the warm light and petals fall.
 #
@@ -23,7 +23,7 @@ import numpy as np
 import pygame
 
 CREDIT = "dominic"
-TAG_WORDS = [("for", 0.20), ("shane", 0.37)]   # and how far down the tag: a row apart
+TAG_WORDS = [("for shane", 0.22), ("goodluck", 0.423), ("sa finals!!", 0.626)]   # and how far down the tag: a row apart
 
 TAU = np.pi * 2
 LOOP = 20.0                                     # length of one run (s)
@@ -505,7 +505,7 @@ def tails(t):
 # the tag: a card with its top corners cut and a hole, hanging on a short string from the knot.
 # It drops on swinging wide and settles to a gentle sway, turning a little on its string
 
-TAG_W, TAG_H, STRING = 0.19, 0.31, 0.24
+TAG_W, TAG_H, STRING = 0.28, 0.26, 0.24     # wide enough for "sa finals!!"
 PIN = KNOT + [0.0, -0.02, 0.22]
 TU, TV = np.meshgrid(np.linspace(0, 1, 26), np.linspace(0, 1, 40))
 TAG_KEEP = ((TV * TAG_H >= 0.04 - (0.5 * TAG_W - np.abs((TU - 0.5) * TAG_W))) &
